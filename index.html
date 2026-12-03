@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Flyers DREAM HOME - Catalogo_Conf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&family=Oswald:wght@600;700&family=Rubik:ital,wght@0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --orange: #f97316;
+      --orange-bright: #fb923c;
+      --orange-dark: #c2410c;
+      --charcoal: #3D3D3D;
+      --charcoal-deep: #222222;
+      --charcoal-mid: #4a4a4a;
+      --white: #ffffff;
+      --offwhite: #f8fafc;
+      --verde-wa: #16a34a;
+      --flyer-scale: 1;
+      --flyer-w: 460px;
+      --flyer-h: 575px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #1a1a1a;
+      color: var(--offwhite);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+    }
+
+    @media (max-width: 960px) {
+      body { grid-template-columns: 1fr; }
+    }
+
+    /* PANEL LATERAL DE CONTROLES */
+    .sidebar {
+      background: #242424;
+      border-right: 1px solid #3D3D3D;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid #3D3D3D;
+        padding: 14px;
+      }
+    }
+
+    .sidebar h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: 0.5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .fmt-btn {
+      background: #333333;
+      border: 1px solid #4d4d4d;
+      color: #e5e5e5;
+      padding: 7px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+
+    .fmt-btn:hover { border-color: var(--orange); }
+    .fmt-btn.active {
+      background: var(--orange);
+      border-color: var(--orange-bright);
+      color: var(--white);
+    }
+
+    /* MÓDULO DE ENCUADRE Y ZOOM DEBAJO DE LA VISTA PREVIA */
+    .crop-box {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(34, 34, 34, 0.94);
+      border: 1px solid #4d4d4d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .crop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .crop-header label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-reset-crop {
+      background: #333333;
+      border: 1px solid #595959;
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-reset-crop:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .crop-sliders {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .crop-sliders {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #d4d4d4;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a3a3a3;
+      text-transform: uppercase;
+    }
+
+    .field input, .field select, .field textarea {
+      background: #333333;
+      border: 1px solid #4d4d4d;
+      color: var(--white);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .field input[type="file"] {
+      padding: 6px;
+      font-size: 12px;
+    }
+
+    .field textarea { resize: vertical; min-height: 68px; }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .tpl-btn {
+      background: #333333;
+      border: 1px solid #4d4d4d;
+      color: #e5e5e5;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+
+    .tpl-btn:hover { border-color: var(--orange); }
+    .tpl-btn.active {
+      background: var(--charcoal);
+      border-color: var(--orange);
+      color: var(--orange-bright);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 11px 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-jpg { background: var(--verde-wa); color: var(--white); }
+    .btn-png { background: var(--orange); color: var(--white); }
+
+    .quality-note {
+      font-size: 11px;
+      color: #a3a3a3;
+      line-height: 1.35;
+    }
+
+    /* ÁREA DE PREVISUALIZACIÓN RESPONSIVE */
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 24px 28px;
+      background: radial-gradient(circle at center, #333333 0%, #141414 100%);
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .preview-area {
+        padding: 16px 12px 28px;
+        gap: 14px;
+      }
+    }
+
+    .flyer-wrapper {
+      width: calc(var(--flyer-w) * var(--flyer-scale));
+      height: calc(var(--flyer-h) * var(--flyer-scale));
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    /* LIENZO BASE DEL FLYER */
+    .flyer-canvas {
+      position: relative;
+      width: var(--flyer-w);
+      height: var(--flyer-h);
+      flex-shrink: 0;
+      transform: scale(var(--flyer-scale));
+      transform-origin: top left;
+      overflow: hidden;
+      background: var(--charcoal-deep);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .flyer-canvas .flyer-bg-blur {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: blur(18px) brightness(0.72);
+      transform: scale(1.12);
+      z-index: 0;
+    }
+
+    .flyer-canvas .flyer-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    .flyer-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: transparent;
+    }
+
+    .flyer-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+    }
+
+    .logo-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--orange);
+      padding: 2px;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .check-list li::before {
+      content: "✔ ";
+      color: var(--orange);
+      font-weight: 900;
+    }
+
+    /* 1. NARANJA & CARBÓN */
+    .tpl-1 .flyer-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(34, 34, 34, 0.72) 0%,
+        rgba(34, 34, 34, 0.12) 45%,
+        rgba(34, 34, 34, 0.86) 100%
+      );
+    }
+    .tpl-1 .dh1-top {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .tpl-1 .dh1-kicker {
+      display: inline-block;
+      background: var(--orange);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .tpl-1 .dh1-title {
+      margin-top: 6px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.02;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.65);
+    }
+    .tpl-1 .dh1-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange-bright);
+      margin-top: 3px;
+    }
+    .tpl-1 .dh1-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: rgba(34, 34, 34, 0.93);
+      border-top: 3px solid var(--orange);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .tpl-1 .dh1-specs { font-size: 11.5px; font-weight: 700; color: var(--white); }
+    .tpl-1 .dh1-price-col { text-align: right; flex-shrink: 0; }
+    .tpl-1 .dh1-price-col small { font-size: 10px; font-weight: 800; color: var(--orange); text-transform: uppercase; display: block; }
+    .tpl-1 .dh1-price-col strong { font-size: 23px; font-weight: 900; color: var(--white); display: block; line-height: 1.1; }
+    .tpl-1 .dh1-price-col span { font-size: 11px; font-weight: 700; color: #d4d4d4; }
+
+    /* 2. CABECERA BLANCA + PIE CARBÓN */
+    .tpl-2 .flyer-overlay {
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(34,34,34,0.78) 100%);
+    }
+    .tpl-2 .dh2-header {
+      margin: 16px 16px 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-left: 6px solid var(--orange);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    }
+    .tpl-2 .logo-badge { width: 52px; height: 52px; }
+    .tpl-2 .dh2-tag { font-size: 10px; font-weight: 900; color: var(--orange-dark); text-transform: uppercase; letter-spacing: 1px; }
+    .tpl-2 .dh2-name { font-size: 22px; font-weight: 900; color: var(--charcoal); line-height: 1.05; }
+    .tpl-2 .dh2-meta { font-size: 11px; font-weight: 700; color: #525252; margin-top: 2px; }
+    .tpl-2 .dh2-pill {
+      background: var(--charcoal);
+      color: var(--orange-bright);
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .tpl-2 .dh2-pill strong { display: block; font-size: 17px; font-weight: 900; line-height: 1.05; }
+    .tpl-2 .dh2-pill span { font-size: 9.5px; font-weight: 800; color: var(--white); text-transform: uppercase; }
+    .tpl-2 .dh2-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .tpl-2 .dh2-price-box {
+      background: var(--charcoal-deep);
+      border: 1.5px solid var(--orange);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--white);
+    }
+    .tpl-2 .dh2-price-box small { font-size: 10px; font-weight: 800; color: var(--orange); text-transform: uppercase; display: block; }
+    .tpl-2 .dh2-price-box strong { font-size: 22px; font-weight: 900; display: block; margin: 2px 0; }
+    .tpl-2 .dh2-price-box span { font-size: 11px; color: #e5e5e5; font-weight: 700; }
+    .tpl-2 .dh2-list-box {
+      background: rgba(255,255,255,0.95);
+      color: var(--charcoal);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* 3. CHIPS NARANJA & CARBÓN */
+    .tpl-3 .flyer-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(34, 34, 34, 0.88) 0%,
+        rgba(34, 34, 34, 0.10) 26%,
+        rgba(34, 34, 34, 0.05) 60%,
+        rgba(34, 34, 34, 0.94) 100%
+      );
+    }
+    .tpl-3 .dh3-top {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tpl-3 .dh3-title h2 { font-size: 25px; font-weight: 900; color: var(--orange); text-transform: uppercase; }
+    .tpl-3 .dh3-title p { font-size: 12px; font-weight: 700; color: var(--white); }
+    .tpl-3 .dh3-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px;
+      background: linear-gradient(0deg, var(--charcoal-deep) 70%, transparent 100%);
+    }
+    .tpl-3 .dh3-prices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tpl-3 .dh3-price-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(249,115,22,0.65);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .tpl-3 .dh3-price-box small { display: block; font-size: 10px; color: var(--orange-bright); font-weight: 800; }
+    .tpl-3 .dh3-price-box strong { font-size: 19px; font-weight: 900; color: var(--white); }
+    .tpl-3 .dh3-specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tpl-3 .dh3-chip {
+      background: var(--orange);
+      color: var(--white);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* 4. TABLA DE VALORES DREAM HOME */
+    .tpl-4 .flyer-overlay {
+      background: linear-gradient(180deg, rgba(34,34,34,0.86) 0%, rgba(34,34,34,0.16) 44%, rgba(34,34,34,0.95) 100%);
+    }
+    .tpl-4 .dh4-header { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .tpl-4 .dh4-header h2 { font-size: 22px; font-weight: 900; color: var(--white); }
+    .tpl-4 .dh4-badge {
+      background: var(--orange);
+      color: var(--white);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .tpl-4 .dh4-table {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tpl-4 .dh4-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(61, 61, 61, 0.94);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-left: 4px solid var(--white);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+    .tpl-4 .dh4-row.destacado {
+      background: var(--white);
+      color: var(--charcoal-deep);
+      border: 2px solid var(--orange);
+      border-left: 6px solid var(--orange-dark);
+    }
+    .tpl-4 .dh4-row span { font-size: 12px; font-weight: 800; }
+    .tpl-4 .dh4-row strong { font-size: 18px; font-weight: 900; color: var(--orange-bright); }
+    .tpl-4 .dh4-row.destacado strong { color: var(--orange-dark); }
+
+    /* 5. SPLIT BLANCO & NARANJA */
+    .tpl-5 { background: var(--offwhite); color: var(--charcoal); }
+    .tpl-5 .flyer-bg,
+    .tpl-5 .flyer-bg-blur { height: 60%; }
+    .tpl-5 .dh5-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42%;
+      background: var(--white);
+      border-top: 4px solid var(--orange);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 20px;
+      box-shadow: 0 -8px 24px rgba(34,34,34,0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 3;
+    }
+    .tpl-5 .dh5-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .tpl-5 .dh5-top h2 { font-size: 22px; font-weight: 900; color: var(--charcoal); }
+    .tpl-5 .dh5-top span { font-size: 12px; font-weight: 700; color: #525252; }
+    .tpl-5 .dh5-prices { display: flex; gap: 12px; }
+    .tpl-5 .dh5-box { flex: 1; background: #f3f4f6; border: 1px solid #d4d4d4; padding: 8px 10px; border-radius: 8px; }
+    .tpl-5 .dh5-box.main { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
+    .tpl-5 .dh5-box small { font-size: 10px; font-weight: 800; opacity: 0.85; display: block; }
+    .tpl-5 .dh5-box.main small { color: var(--orange-bright); opacity: 1; }
+    .tpl-5 .dh5-box strong { font-size: 17px; font-weight: 900; }
+    .tpl-5 .logo-badge { position: absolute; top: 14px; right: 14px; width: 54px; height: 54px; }
+
+    /* 6. FICHA COMERCIAL NARANJA */
+    .tpl-6 .flyer-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(34, 34, 34, 0.82) 0%,
+        rgba(34, 34, 34, 0.34) 38%,
+        rgba(34, 34, 34, 0.14) 60%,
+        rgba(34, 34, 34, 0.90) 100%
+      );
+    }
+    .tpl-6 .dh6-header {
+      padding: 14px 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tpl-6 .logo-badge { width: 50px; height: 50px; }
+    .tpl-6 .dh6-brand-txt {
+      flex: 1;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+    .tpl-6 .dh6-brand-txt .dh6-modelo {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--white);
+      line-height: 1.05;
+    }
+    .tpl-6 .dh6-brand-txt .dh6-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--orange-bright);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .tpl-6 .dh6-m2-pill {
+      background: var(--white);
+      border: 2px solid var(--orange);
+      color: var(--charcoal-deep);
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .tpl-6 .dh6-m2-pill strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--charcoal);
+      line-height: 1.05;
+    }
+    .tpl-6 .dh6-m2-pill span {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--orange-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tpl-6 .dh6-hero-price {
+      margin: 12px auto 0;
+      max-width: 345px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .tpl-6 .dh6-price-tag {
+      background: var(--charcoal-deep);
+      color: var(--orange-bright);
+      border: 1px solid rgba(249,115,22,0.5);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .tpl-6 .dh6-price-main {
+      background: linear-gradient(90deg, var(--orange-dark) 0%, var(--orange) 50%, var(--orange-bright) 100%);
+      color: var(--white);
+      font-size: 27px;
+      font-weight: 900;
+      padding: 6px 18px;
+      border-radius: 8px;
+      border: 1.5px solid var(--white);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      line-height: 1.08;
+    }
+    .tpl-6 .dh6-price-sub {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--charcoal-deep);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .tpl-6 .dh6-price-sub strong { color: var(--orange-dark); font-weight: 900; }
+    .tpl-6 .dh6-side-badges {
+      position: absolute;
+      top: 70%;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .tpl-6 .dh6-badge-l {
+      background: var(--charcoal);
+      border: 1.5px solid var(--orange);
+      color: var(--orange-bright);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      max-width: 125px;
+      line-height: 1.2;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .tpl-6 .dh6-badge-r {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid var(--charcoal);
+      color: var(--charcoal-deep);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: right;
+      max-width: 135px;
+      line-height: 1.2;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    }
+    .tpl-6 .dh6-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(34, 34, 34, 0.93);
+      border: 1px solid rgba(249,115,22,0.4);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tpl-6 .dh6-specs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .tpl-6 .dh6-specs-grid span::before { content: "✔ "; color: var(--orange); font-weight: 900; }
+    .tpl-6 .dh6-cta {
+      background: var(--orange);
+      color: var(--white);
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 7. FRANJA NARANJA SUPERIOR & TARJETA FLOTANTE */
+    .tpl-7 .dh7-banner {
+      background: linear-gradient(90deg, var(--orange-dark) 0%, var(--orange) 100%);
+      color: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+    .tpl-7 .dh7-banner h2 { font-size: 22px; font-weight: 900; color: var(--white); }
+    .tpl-7 .dh7-banner span { font-size: 11px; font-weight: 800; color: #ffedd5; text-transform: uppercase; }
+    .tpl-7 .dh7-floating {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: rgba(34, 34, 34, 0.94);
+      border: 1.5px solid var(--orange);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tpl-7 .dh7-floating strong { font-size: 24px; color: var(--orange-bright); font-weight: 900; display: block; }
+    .tpl-7 .dh7-floating small { font-size: 11px; color: #e5e5e5; font-weight: 700; }
+
+    /* 8. MARCO EDITORIAL BLANCO & NARANJA */
+    .tpl-8 .dh8-frame {
+      position: absolute;
+      inset: 14px;
+      border: 2px solid var(--orange);
+      pointer-events: none;
+    }
+    .tpl-8 .dh8-border-outer {
+      position: absolute;
+      inset: 0;
+      border: 10px solid var(--white);
+      pointer-events: none;
+    }
+    .tpl-8 .dh8-tag-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--charcoal);
+      color: var(--orange-bright);
+      border-bottom: 2px solid var(--orange);
+      padding: 8px 14px;
+      font-weight: 900;
+      font-size: 15px;
+      z-index: 4;
+    }
+    .tpl-8 .dh8-footer {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: var(--white);
+      color: var(--charcoal-deep);
+      border-top: 3px solid var(--orange);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 4;
+    }
+    .tpl-8 .dh8-footer strong { font-size: 22px; font-weight: 900; color: var(--orange-dark); }
+
+    /* 9. VIÑETA NOCTURNA DREAM HOME */
+    .tpl-9 .flyer-overlay {
+      background: radial-gradient(circle at 50% 45%, rgba(34,34,34,0.08) 25%, rgba(34,34,34,0.92) 100%);
+    }
+    .tpl-9 .dh9-center-top {
+      padding-top: 22px;
+      text-align: center;
+    }
+    .tpl-9 .dh9-center-top span {
+      background: rgba(34,34,34,0.78);
+      border: 1px solid var(--orange);
+      color: var(--orange-bright);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    .tpl-9 .dh9-center-top h2 {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--white);
+      margin-top: 8px;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 14px rgba(0,0,0,0.75);
+    }
+    .tpl-9 .dh9-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      border-top: 1.5px solid rgba(249,115,22,0.7);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tpl-9 .dh9-bottom strong { font-size: 24px; color: var(--orange-bright); font-weight: 900; }
+
+    /* 10. TARJETA DE CONTACTO DIRECTO */
+    .tpl-10 .flyer-overlay {
+      background: linear-gradient(180deg, rgba(34,34,34,0.72) 0%, transparent 38%, rgba(34,34,34,0.90) 100%);
+    }
+    .tpl-10 .dh10-top {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tpl-10 .logo-badge { width: 48px; height: 48px; }
+    .tpl-10 .dh10-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      text-align: center;
+    }
+    .tpl-10 .dh10-card {
+      background: var(--white);
+      color: var(--charcoal-deep);
+      border: 2px solid var(--orange);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .tpl-10 .dh10-card strong { font-size: 26px; font-weight: 900; color: var(--orange-dark); display: block; }
+    .tpl-10 .dh10-cta {
+      background: var(--orange);
+      color: var(--white);
+      font-weight: 900;
+      padding: 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* 11. PORTADA LIMPIA CRISTAL CARBÓN */
+    .tpl-11 .flyer-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(34, 34, 34, 0.70) 0%,
+        rgba(34, 34, 34, 0.16) 38%,
+        rgba(34, 34, 34, 0.10) 58%,
+        rgba(34, 34, 34, 0.88) 100%
+      );
+    }
+    .tpl-11 .dh11-top {
+      padding: 20px 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .tpl-11 .logo-badge {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 10px;
+    }
+    .tpl-11 .dh11-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--orange-bright);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      margin-bottom: 4px;
+    }
+    .tpl-11 .dh11-main-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.05;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.8);
+      max-width: 415px;
+    }
+    .tpl-11 .dh11-glass-box {
+      margin-top: 10px;
+      padding: 10px 22px 11px;
+      border-radius: 10px;
+      background: rgba(34, 34, 34, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(249, 115, 22, 0.7);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .tpl-11 .dh11-sub-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .tpl-11 .dh11-sub-pill strong {
+      font-weight: 900;
+      color: var(--orange-bright);
+    }
+    .tpl-11 .dh11-price-hero {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 31px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: var(--orange-bright);
+      line-height: 1.05;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+    .tpl-11 .dh11-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      right: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .tpl-11 .dh11-specs-line {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.45;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    .tpl-11 .dh11-footer-note {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--orange-bright);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    /* 12. PROMO COMERCIAL DREAM HOME */
+    .tpl-12 .flyer-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(34, 34, 34, 0.78) 0%,
+        rgba(34, 34, 34, 0.28) 38%,
+        rgba(34, 34, 34, 0.14) 60%,
+        rgba(34, 34, 34, 0.92) 100%
+      );
+    }
+    .tpl-12 .dh12-top {
+      padding: 12px 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .tpl-12 .dh12-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 34, 34, 0.88);
+      border: 1px solid rgba(249, 115, 22, 0.65);
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .tpl-12 .logo-badge {
+      width: 34px;
+      height: 34px;
+    }
+    .tpl-12 .dh12-brand-title {
+      font-family: 'Rubik', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--white);
+    }
+    .tpl-12 .dh12-m2-title {
+      margin-top: 7px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--white);
+      letter-spacing: 0.4px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      line-height: 1.05;
+    }
+    .tpl-12 .dh12-cond-tag {
+      margin-top: 4px;
+      background: var(--white);
+      color: var(--charcoal-deep);
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 2.5px 10px;
+      border-radius: 4px;
+    }
+    .tpl-12 .dh12-price-main {
+      margin-top: 4px;
+      background: linear-gradient(90deg, var(--orange-dark) 0%, var(--orange) 50%, var(--orange-bright) 100%);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 5px 18px;
+      border-radius: 7px;
+      border: 1.5px solid var(--white);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      line-height: 1.05;
+    }
+    .tpl-12 .dh12-price-sec {
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--charcoal-deep);
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 3.5px 12px;
+      border-radius: 6px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4);
+      line-height: 1.15;
+    }
+    .tpl-12 .dh12-price-sec span {
+      color: var(--orange-dark);
+      font-size: 13.5px;
+    }
+    .tpl-12 .dh12-mid-badges {
+      position: absolute;
+      top: 70%;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .tpl-12 .dh12-burst {
+      background: var(--charcoal);
+      color: var(--orange-bright);
+      border: 2px solid var(--orange);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      max-width: 138px;
+      line-height: 1.15;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+    .tpl-12 .dh12-right-pill {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--charcoal-deep);
+      border: 1.5px solid var(--charcoal);
+      border-radius: 10px;
+      padding: 6px 10px;
+      text-align: center;
+      max-width: 132px;
+      line-height: 1.15;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+    .tpl-12 .dh12-right-pill small {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #525252;
+    }
+    .tpl-12 .dh12-right-pill strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--orange-dark);
+      margin-top: 1px;
+    }
+    .tpl-12 .dh12-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tpl-12 .dh12-cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tpl-12 .dh12-card-charcoal {
+      background: var(--charcoal);
+      border: 1px solid rgba(249,115,22,0.5);
+      color: var(--white);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+    }
+    .tpl-12 .dh12-card-white {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--charcoal-deep);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+    }
+    .tpl-12 .dh12-cta-box {
+      text-align: center;
+      background: rgba(34, 34, 34, 0.90);
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .tpl-12 .dh12-cta-sub {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #e5e5e5;
+    }
+    .tpl-12 .dh12-cta-main {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--orange-bright);
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    .tpl-12 .dh12-specs-bar {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--white);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h1>DREAM HOME • Generador (12 Layouts)</h1>
+
+    <div class="field">
+      <label>Render (URL desde AppSheet o Archivo Local)</label>
+      <input type="file" id="file-bg" accept="image/*" />
+    </div>
+
+    <div class="field">
+      <label>Logo Alternativo (Opcional - Por defecto usa GitHub)</label>
+      <input type="file" id="file-logo" accept="image/*" />
+    </div>
+
+    <div class="field">
+      <label>Formato del Flyer</label>
+      <div class="grid-3" id="fmt-selector">
+        <button type="button" class="fmt-btn active" data-fmt="4:5">4:5 Feed</button>
+        <button type="button" class="fmt-btn" data-fmt="9:16">9:16 Estado</button>
+        <button type="button" class="fmt-btn" data-fmt="1:1">1:1 Cuadrado</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Nombre / Proyecto</label>
+        <input id="in-modelo" value="VALENTÍN" />
+      </div>
+      <div class="field">
+        <label>Total Metros (M2)</label>
+        <input id="in-m2" value="47m2" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Tipología</label>
+        <input id="in-tipologia" value="Minimalista" />
+      </div>
+      <div class="field">
+        <label>Estructura / Terminación</label>
+        <input id="in-estructura" value="1x2 / Placa de Fibrocemento" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Llave en Mano c/IVA</label>
+        <input id="in-llave" value="$37,000,000" />
+      </div>
+      <div class="field">
+        <label>Con Platea c/IVA</label>
+        <input id="in-platea" value="$16,900,000" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Sin Platea c/IVA</label>
+        <input id="in-gris" value="$10,768,778" />
+      </div>
+      <div class="field">
+        <label>Etiqueta Promo / Extra</label>
+        <select id="sel-promo">
+          <option value="VIVIENDAS INDUSTRIALIZADAS" selected>Viviendas Industrializadas</option>
+          <option value="DREAM HOME VIVIENDAS INDUSTRIALIZADAS">Dream Home Viviendas Industrializadas</option>
+          <option value="ENTREGA EN 30 DÍAS">Entrega en 30 días</option>
+          <option value="ENTREGA RÁPIDA • CONSULTÁ FINANCIACIÓN">Entrega rápida • Financiación</option>
+          <option value="CONSTRUIMOS CON PRECISIÓN">Construimos con precisión</option>
+          <option value="__custom__">✍️ Escribir texto puntual...</option>
+        </select>
+        <input id="in-promo" value="VIVIENDAS INDUSTRIALIZADAS" placeholder="Escribí tu texto puntual..." style="display:none; margin-top:4px;" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Características (1 por línea)</label>
+      <textarea id="in-specs">SUPERFICIE TOTAL 47m2
+2 Dormitorios
+Cocina Comedor
+1 Baño</textarea>
+    </div>
+
+    <div class="field">
+      <label>Elegí uno de los 12 Layouts</label>
+      <div class="templates-grid" id="tpl-selector">
+        <button type="button" class="tpl-btn active" data-tpl="1">1. Naranja & Carbón</button>
+        <button type="button" class="tpl-btn" data-tpl="2">2. Cabecera Blanca</button>
+        <button type="button" class="tpl-btn" data-tpl="3">3. Chips Naranja</button>
+        <button type="button" class="tpl-btn" data-tpl="4">4. Tabla Valores</button>
+        <button type="button" class="tpl-btn" data-tpl="5">5. Split Blanco</button>
+        <button type="button" class="tpl-btn" data-tpl="6">6. Ficha Naranja</button>
+        <button type="button" class="tpl-btn" data-tpl="7">7. Franja Naranja</button>
+        <button type="button" class="tpl-btn" data-tpl="8">8. Marco Editorial</button>
+        <button type="button" class="tpl-btn" data-tpl="9">9. Viñeta Nocturna</button>
+        <button type="button" class="tpl-btn" data-tpl="10">10. Tarjeta Directa</button>
+        <button type="button" class="tpl-btn" data-tpl="11">11. Cristal Carbón</button>
+        <button type="button" class="tpl-btn" data-tpl="12">12. Dream Home Promo</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-jpg" id="btn-download-jpg">Descargar JPG</button>
+      <button type="button" class="btn btn-png" id="btn-download-png">Descargar PNG</button>
+    </div>
+    <p class="quality-note">Conectado a Catalogo_Conf vía URL. Exportación en JPG y PNG conservando formato, zoom (0.50x a 2.50x) y encuadre.</p>
+  </aside>
+
+  <main class="preview-area" id="preview-area">
+    <div class="flyer-wrapper">
+      <div class="flyer-canvas tpl-1" id="flyer-canvas">
+        <div id="div-bg-blur" class="flyer-bg-blur" aria-hidden="true"></div>
+        <div id="div-bg" class="flyer-bg" role="img" aria-label="Render Vivienda DREAM HOME"></div>
+        <div class="flyer-overlay"></div>
+        <div class="flyer-layer" id="flyer-layer"></div>
+      </div>
+    </div>
+
+    <div class="crop-box" id="crop-box">
+      <div class="crop-header">
+        <label>Encuadre y Zoom del Render</label>
+        <button type="button" class="btn-reset-crop" id="btn-reset-crop">Reiniciar</button>
+      </div>
+      <div class="crop-sliders">
+        <div class="slider-row">
+          <div class="slider-top"><span>Zoom</span><span id="val-zoom">1.00x</span></div>
+          <input type="range" id="rng-zoom" min="0.5" max="2.5" step="0.02" value="1" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Mover X</span><span id="val-x">0%</span></div>
+          <input type="range" id="rng-x" min="-100" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Mover Y</span><span id="val-y">0%</span></div>
+          <input type="range" id="rng-y" min="-100" max="100" step="1" value="0" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const FORMATS = {
+      "4:5":  { w: 460, h: 575, tag: "4x5" },
+      "9:16": { w: 460, h: 818, tag: "9x16" },
+      "1:1":  { w: 460, h: 460, tag: "1x1" }
+    };
+
+    const defaultBg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3D3D3D"/>
+            <stop offset="56%" stop-color="#737373"/>
+            <stop offset="56%" stop-color="#262626"/>
+            <stop offset="100%" stop-color="#171717"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="1000" fill="url(#g)"/>
+        <rect x="140" y="450" width="520" height="220" fill="#ffffff" stroke="#f97316" stroke-width="6"/>
+        <rect x="190" y="500" width="110" height="110" fill="#3D3D3D"/>
+        <rect x="360" y="510" width="75" height="160" fill="#262626"/>
+        <rect x="480" y="500" width="110" height="110" fill="#3D3D3D"/>
+        <text x="400" y="340" font-family="Arial" font-size="26" font-weight="bold" fill="#f97316" text-anchor="middle">CARGÁ TU RENDER DESDE EL PANEL</text>
+      </svg>
+    `);
+
+    const defaultLogo = "https://coralexis70.github.io/Flayer/logo.png";
+
+    const fallbackLogoSvg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+        <circle cx="60" cy="60" r="56" fill="#3D3D3D" stroke="#f97316" stroke-width="4"/>
+        <text x="60" y="68" font-family="Arial" font-size="28" font-weight="bold" fill="#f97316" text-anchor="middle">DH</text>
+      </svg>
+    `);
+
+    let currentTpl = "1";
+    let currentFmt = "4:5";
+    let bgSrc = defaultBg;
+    let logoSrc = defaultLogo;
+    let cropZoom = 1;
+    let cropX = 0;
+    let cropY = 0;
+    let bgNaturalSize = { w: 800, h: 1000 };
+    let lblPlatea = "Obra Gris con Platea";
+    let lblGris = "Obra Gris (Sin Platea)";
+
+    function formatCleanM2(rawVal) {
+      if (!rawVal) return "";
+      const cleaned = String(rawVal).replace(/m2$/i, "").trim().replace(",", ".");
+      if (!cleaned) return "";
+      const num = parseFloat(cleaned);
+      if (Number.isNaN(num)) return String(rawVal);
+      return `${Math.round(num)}m2`;
+    }
+
+    function formatPesos(rawVal) {
+      if (!rawVal) return "";
+      const str = String(rawVal).trim();
+      if (!str) return "";
+      const withoutDecimals = str.replace(/\$/g, "").replace(/\s+/g, "").replace(/,/g, "").split(".")[0];
+      const digitsOnly = withoutDecimals.replace(/[^\d-]/g, "");
+      if (!digitsOnly) return str;
+      const formattedInt = digitsOnly.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return `$${formattedInt}`;
+    }
+
+    function getBgBoxCssSize(boxW, boxH) {
+      const imgRatio = bgNaturalSize.w / bgNaturalSize.h;
+      const boxRatio = boxW / boxH;
+      let baseW, baseH;
+      if (imgRatio > boxRatio) {
+        baseH = boxH;
+        baseW = boxH * imgRatio;
+      } else {
+        baseW = boxW;
+        baseH = boxW / imgRatio;
+      }
+      return {
+        w: baseW * cropZoom,
+        h: baseH * cropZoom,
+        boxW,
+        boxH
+      };
+    }
+
+    function applyBackground() {
+      const fmt = FORMATS[currentFmt] || FORMATS["4:5"];
+      const boxW = fmt.w;
+      const boxH = currentTpl === "5" ? fmt.h * 0.6 : fmt.h;
+
+      const sz = getBgBoxCssSize(boxW, boxH);
+      const maxOffsetX = Math.abs(sz.w - sz.boxW) / 2;
+      const maxOffsetY = Math.abs(sz.h - sz.boxH) / 2;
+      const posX = (sz.boxW - sz.w) / 2 + (cropX / 100) * maxOffsetX;
+      const posY = (sz.boxH - sz.h) / 2 + (cropY / 100) * maxOffsetY;
+
+      const divBlur = document.getElementById("div-bg-blur");
+      divBlur.style.backgroundImage = `url("${bgSrc}")`;
+      divBlur.style.display = cropZoom < 1 ? "block" : "none";
+
+      const divBg = document.getElementById("div-bg");
+      divBg.style.backgroundImage = `url("${bgSrc}")`;
+      divBg.style.backgroundSize = `${sz.w.toFixed(2)}px ${sz.h.toFixed(2)}px`;
+      divBg.style.backgroundPosition = `${posX.toFixed(2)}px ${posY.toFixed(2)}px`;
+    }
+
+    function syncCropUI() {
+      document.getElementById("rng-zoom").value = cropZoom;
+      document.getElementById("rng-x").value = cropX;
+      document.getElementById("rng-y").value = cropY;
+      document.getElementById("val-zoom").textContent = `${cropZoom.toFixed(2)}x`;
+      document.getElementById("val-x").textContent = `${cropX > 0 ? "+" : ""}${cropX}%`;
+      document.getElementById("val-y").textContent = `${cropY > 0 ? "+" : ""}${cropY}%`;
+      applyBackground();
+    }
+
+    function inspectBgDimensions(src) {
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.onload = () => {
+        if (probe.naturalWidth && probe.naturalHeight) {
+          bgNaturalSize = { w: probe.naturalWidth, h: probe.naturalHeight };
+          applyBackground();
+        }
+      };
+      probe.onerror = () => {
+        bgSrc = defaultBg;
+        applyBackground();
+      };
+      probe.src = src;
+    }
+
+    function updateFlyerScale() {
+      const fmt = FORMATS[currentFmt] || FORMATS["4:5"];
+      document.documentElement.style.setProperty("--flyer-w", `${fmt.w}px`);
+      document.documentElement.style.setProperty("--flyer-h", `${fmt.h}px`);
+
+      const area = document.getElementById("preview-area");
+      const availWidth = area.clientWidth - 24;
+      const availHeight = area.clientHeight - 130;
+
+      const scaleW = availWidth / fmt.w;
+      const scaleH = window.innerWidth > 960 && availHeight > 120 ? availHeight / fmt.h : 1;
+      const scale = Math.min(1, Math.max(0.45, Math.min(scaleW, scaleH)));
+
+      document.documentElement.style.setProperty("--flyer-scale", scale.toFixed(4));
+    }
+
+    window.addEventListener("resize", updateFlyerScale);
+
+    const params = new URLSearchParams(window.location.search);
+    const modeloParam = params.get("modelo") || params.get("nombre_pila") || params.get("id_proyectos");
+    const m2Param = params.get("m2") || params.get("total_metros");
+    const estParam = params.get("estructura");
+    const termParam = params.get("terminacion");
+    const renderParam = params.get("render") || params.get("renders");
+    const logoParam = params.get("logo");
+
+    const selPromo = document.getElementById("sel-promo");
+    const inPromo = document.getElementById("in-promo");
+
+    function updatePromoInputVisibility() {
+      inPromo.style.display = selPromo.value === "__custom__" ? "block" : "none";
+    }
+
+    if (modeloParam) document.getElementById("in-modelo").value = modeloParam;
+    if (m2Param) document.getElementById("in-m2").value = formatCleanM2(m2Param);
+    if (params.get("tipologia")) document.getElementById("in-tipologia").value = params.get("tipologia");
+    if (estParam || termParam) {
+      document.getElementById("in-estructura").value =
+        [estParam, termParam].filter(Boolean).join(" / ");
+    }
+    if (params.get("llave")) document.getElementById("in-llave").value = formatPesos(params.get("llave"));
+    if (params.get("platea")) document.getElementById("in-platea").value = formatPesos(params.get("platea"));
+    if (params.get("gris")) document.getElementById("in-gris").value = formatPesos(params.get("gris"));
+    if (params.get("lbl_platea")) lblPlatea = params.get("lbl_platea");
+    if (params.get("lbl_gris")) lblGris = params.get("lbl_gris");
+    if (params.get("promo")) {
+      const promoVal = params.get("promo");
+      inPromo.value = promoVal;
+      const matchingOption = Array.from(selPromo.options).find(opt => opt.value === promoVal);
+      selPromo.value = matchingOption ? promoVal : "__custom__";
+    }
+    updatePromoInputVisibility();
+
+    if (params.get("tpl")) currentTpl = params.get("tpl");
+    if (params.get("fmt") && FORMATS[params.get("fmt")]) currentFmt = params.get("fmt");
+    if (renderParam && /^https?:\/\//i.test(renderParam)) {
+      bgSrc = renderParam;
+    }
+    if (logoParam && /^https?:\/\//i.test(logoParam)) {
+      logoSrc = logoParam;
+    } else {
+      logoSrc = defaultLogo;
+    }
+
+    const specsParam = params.get("specs");
+    if (specsParam) {
+      const formattedSpecs = specsParam
+        .split("||")
+        .map(item => item.trim())
+        .filter(Boolean)
+        .map(item => item.replace(/^SUPERFICIE TOTAL\s+(\d+(?:[.,]\d+)?)m2$/i, (_, n) => `SUPERFICIE TOTAL ${Math.round(parseFloat(String(n).replace(",", ".")))}m2`))
+        .join("\n");
+      if (formattedSpecs) {
+        document.getElementById("in-specs").value = formattedSpecs;
+      }
+    }
+
+    function syncFmtButtons() {
+      document.querySelectorAll(".fmt-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.fmt === currentFmt);
+      });
+    }
+    syncFmtButtons();
+    updateFlyerScale();
+    inspectBgDimensions(bgSrc);
+
+    function getData() {
+      return {
+        modelo: document.getElementById("in-modelo").value,
+        m2: document.getElementById("in-m2").value,
+        tipologia: document.getElementById("in-tipologia").value,
+        estructura: document.getElementById("in-estructura").value,
+        llave: document.getElementById("in-llave").value,
+        platea: document.getElementById("in-platea").value,
+        gris: document.getElementById("in-gris").value,
+        lblPlatea,
+        lblGris,
+        promo: document.getElementById("in-promo").value,
+        specs: document.getElementById("in-specs").value.split("\n").filter(Boolean)
+      };
+    }
+
+    function render() {
+      const d = getData();
+      const canvas = document.getElementById("flyer-canvas");
+      const layer = document.getElementById("flyer-layer");
+      canvas.className = `flyer-canvas tpl-${currentTpl}`;
+
+      const specsList = `<ul class="check-list">${d.specs.map(s => `<li>${s}</li>`).join("")}</ul>`;
+      const logoHtml = `<div class="logo-badge"><img src="${logoSrc}" alt="Logo DREAM HOME" crossorigin="anonymous" onerror="this.onerror=null;this.src='${fallbackLogoSvg}';"></div>`;
+      const m2Num = String(d.m2 || "").replace(/m2$/i, "").trim();
+      const m2Label = m2Num ? `${m2Num} METROS CUADRADOS` : `MODELO ${String(d.modelo || "").toUpperCase()}`;
+
+      const templates = {
+        "1": `
+          <div class="dh1-top">
+            <div>
+              <span class="dh1-kicker">${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</span>
+              <div class="dh1-title">${String(d.modelo || "").toUpperCase()}</div>
+              <div class="dh1-sub">${d.tipologia} • ${d.m2}</div>
+            </div>
+            ${logoHtml}
+          </div>
+          <div class="dh1-bottom">
+            <div class="dh1-specs">${specsList}</div>
+            <div class="dh1-price-col">
+              <small>LLAVE EN MANO</small>
+              <strong>${d.llave}</strong>
+              <span>${d.lblPlatea}: ${d.platea}</span>
+            </div>
+          </div>
+        `,
+        "2": `
+          <div class="dh2-header">
+            ${logoHtml}
+            <div style="flex:1;min-width:0">
+              <div class="dh2-tag">${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</div>
+              <div class="dh2-name">${d.modelo}</div>
+              <div class="dh2-meta">${d.tipologia} • ${d.estructura}</div>
+            </div>
+            <div class="dh2-pill">
+              <strong>${d.m2}</strong>
+              <span>SUPERFICIE</span>
+            </div>
+          </div>
+          <div class="dh2-bottom">
+            <div class="dh2-price-box">
+              <small>LLAVE EN MANO</small>
+              <strong>${d.llave}</strong>
+              <span>${d.lblPlatea}: ${d.platea}</span>
+            </div>
+            <div class="dh2-list-box">${specsList}</div>
+          </div>
+        `,
+        "3": `
+          <div class="dh3-top">
+            <div class="dh3-title">
+              <p>${d.tipologia} • ${d.estructura}</p>
+              <h2>MODELO ${d.modelo}</h2>
+            </div>
+            ${logoHtml}
+          </div>
+          <div class="dh3-bottom">
+            <div class="dh3-prices">
+              <div class="dh3-price-box"><small>${d.lblPlatea.toUpperCase()}</small><strong>${d.platea}</strong></div>
+              <div class="dh3-price-box"><small>LLAVE EN MANO</small><strong>${d.llave}</strong></div>
+            </div>
+            <div class="dh3-specs-row">
+              ${d.specs.map(s => `<span class="dh3-chip">${s}</span>`).join("")}
+            </div>
+          </div>
+        `,
+        "4": `
+          <div class="dh4-header">
+            <div>
+              <span class="dh4-badge">${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</span>
+              <h2 style="margin-top:6px">MODELO ${d.modelo} (${d.m2})</h2>
+            </div>
+            ${logoHtml}
+          </div>
+          <div class="dh4-table">
+            <div class="dh4-row"><span>${d.lblGris}</span><strong>${d.gris}</strong></div>
+            <div class="dh4-row"><span>${d.lblPlatea}</span><strong>${d.platea}</strong></div>
+            <div class="dh4-row destacado"><span>Llave en Mano (Incluye Platea)</span><strong>${d.llave}</strong></div>
+          </div>
+        `,
+        "5": `
+          ${logoHtml}
+          <div class="dh5-panel">
+            <div class="dh5-top">
+              <div>
+                <h2>${d.modelo}</h2>
+                <span>${d.tipologia} • ${d.estructura} • ${d.m2}</span>
+              </div>
+            </div>
+            <div class="dh5-prices">
+              <div class="dh5-box"><small>${d.lblPlatea.toUpperCase()}</small><strong>${d.platea}</strong></div>
+              <div class="dh5-box main"><small>LLAVE EN MANO</small><strong>${d.llave}</strong></div>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--charcoal)">${d.specs.join(" • ")}</div>
+          </div>
+        `,
+        "6": `
+          <div class="dh6-header">
+            ${logoHtml}
+            <div class="dh6-brand-txt">
+              <div class="dh6-modelo">MODELO ${d.modelo}</div>
+              <div class="dh6-sub">${d.tipologia} • ${d.estructura}</div>
+            </div>
+            <div class="dh6-m2-pill">
+              <strong>${d.m2}</strong>
+              <span>SUPERFICIE</span>
+            </div>
+          </div>
+          <div class="dh6-hero-price">
+            <span class="dh6-price-tag">Llave en Mano</span>
+            <div class="dh6-price-main">${d.llave}</div>
+            <div class="dh6-price-sub">${d.lblPlatea}: <strong>${d.platea}</strong></div>
+          </div>
+          <div class="dh6-side-badges">
+            <div class="dh6-badge-l">${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</div>
+            <div class="dh6-badge-r">${d.lblGris}:<br><strong>${d.gris}</strong></div>
+          </div>
+          <div class="dh6-bottom">
+            <div class="dh6-specs-grid">
+              ${d.specs.map(s => `<span>${s}</span>`).join("")}
+            </div>
+            <div class="dh6-cta">Consultanos</div>
+          </div>
+        `,
+        "7": `
+          <div class="dh7-banner">
+            <div>
+              <span>${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</span>
+              <h2>MODELO ${d.modelo}</h2>
+            </div>
+            ${logoHtml}
+          </div>
+          <div class="dh7-floating">
+            <div>
+              <small>LLAVE EN MANO • ${d.m2}</small>
+              <strong>${d.llave}</strong>
+              <small>${d.lblPlatea}: ${d.platea}</small>
+            </div>
+          </div>
+        `,
+        "8": `
+          <div class="dh8-border-outer"></div>
+          <div class="dh8-frame"></div>
+          <div class="dh8-tag-top">${d.modelo} • ${d.m2}</div>
+          <div class="dh8-footer">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#525252">LLAVE EN MANO</div>
+              <strong>${d.llave}</strong>
+              <div style="font-size:11px;font-weight:700">${d.lblPlatea}: ${d.platea}</div>
+            </div>
+            ${logoHtml}
+          </div>
+        `,
+        "9": `
+          <div class="dh9-center-top">
+            <span>${d.tipologia.toUpperCase()}</span>
+            <h2>${d.modelo}</h2>
+          </div>
+          <div class="dh9-bottom">
+            <div>
+              <div style="font-size:11px;color:#e5e5e5;font-weight:700">LLAVE EN MANO • ${d.m2}</div>
+              <strong>${d.llave}</strong>
+            </div>
+            ${logoHtml}
+          </div>
+        `,
+        "10": `
+          <div class="dh10-top">
+            ${logoHtml}
+            <div>
+              <div style="font-weight:900;font-size:16px;color:var(--white)">MODELO ${d.modelo}</div>
+              <div style="font-size:12px;color:var(--orange-bright);font-weight:700">${d.m2} • ${d.estructura}</div>
+            </div>
+          </div>
+          <div class="dh10-bottom">
+            <div class="dh10-card">
+              <div style="font-size:11px;font-weight:800;color:#525252">PRECIO LLAVE EN MANO</div>
+              <strong>${d.llave}</strong>
+              <div style="font-size:12px;font-weight:700">${d.lblPlatea}: ${d.platea}</div>
+            </div>
+            <div class="dh10-cta">Consultanos por este modelo</div>
+          </div>
+        `,
+        "11": `
+          <div class="dh11-top">
+            ${logoHtml}
+            <div class="dh11-kicker">${d.tipologia} • MODELO ${d.modelo}</div>
+            <div class="dh11-main-title">${d.estructura}</div>
+            <div class="dh11-glass-box">
+              <div class="dh11-sub-pill">PROYECTO LLAVE EN MANO ${d.m2 ? `| <strong>${d.m2}</strong>` : ""}</div>
+              <div class="dh11-price-hero">${d.llave}</div>
+            </div>
+          </div>
+          <div class="dh11-bottom">
+            <div class="dh11-specs-line">${d.specs.join("  |  ")}</div>
+            <div class="dh11-footer-note">${d.promo || "DREAM HOME • VIVIENDAS INDUSTRIALIZADAS"}</div>
+          </div>
+        `,
+        "12": `
+          <div class="dh12-top">
+            <div class="dh12-brand-row">
+              ${logoHtml}
+              <span class="dh12-brand-title">MODELO ${d.modelo} • ${d.tipologia}</span>
+            </div>
+            <div class="dh12-m2-title">${m2Label}</div>
+            <div class="dh12-cond-tag">VALOR LLAVE EN MANO</div>
+            <div class="dh12-price-main">${d.llave}</div>
+            <div class="dh12-price-sec">${d.lblPlatea} <span>${d.platea}</span></div>
+          </div>
+          <div class="dh12-mid-badges">
+            <div class="dh12-burst">${d.promo || "VIVIENDAS INDUSTRIALIZADAS"}</div>
+            <div class="dh12-right-pill">
+              <small>${d.lblGris}</small>
+              <strong>${d.gris}</strong>
+            </div>
+          </div>
+          <div class="dh12-bottom">
+            <div class="dh12-cards-row">
+              <div class="dh12-card-charcoal">${d.estructura || "SISTEMA INDUSTRIALIZADO"}</div>
+              <div class="dh12-card-white">${d.m2 || ""} • ${d.tipologia || ""}</div>
+            </div>
+            <div class="dh12-cta-box">
+              <div class="dh12-cta-sub">DREAM HOME • VIVIENDAS INDUSTRIALIZADAS</div>
+              <div class="dh12-cta-main">CONSULTANOS HOY</div>
+            </div>
+            <div class="dh12-specs-bar">${d.specs.join(" • ")}</div>
+          </div>
+        `
+      };
+
+      layer.innerHTML = templates[currentTpl] || templates["1"];
+      applyBackground();
+    }
+
+    document.querySelectorAll(".fmt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFmt = btn.dataset.fmt;
+        syncFmtButtons();
+        updateFlyerScale();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".tpl-btn").forEach(btn => {
+      if (btn.dataset.tpl === currentTpl) btn.classList.add("active");
+      else btn.classList.remove("active");
+
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tpl-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTpl = btn.dataset.tpl;
+        render();
+      });
+    });
+
+    document.getElementById("rng-zoom").addEventListener("input", e => {
+      cropZoom = parseFloat(e.target.value) || 1;
+      syncCropUI();
+    });
+
+    document.getElementById("rng-x").addEventListener("input", e => {
+      cropX = parseInt(e.target.value, 10) || 0;
+      syncCropUI();
+    });
+
+    document.getElementById("rng-y").addEventListener("input", e => {
+      cropY = parseInt(e.target.value, 10) || 0;
+      syncCropUI();
+    });
+
+    document.getElementById("btn-reset-crop").addEventListener("click", () => {
+      cropZoom = 1;
+      cropX = 0;
+      cropY = 0;
+      syncCropUI();
+    });
+
+    selPromo.addEventListener("change", () => {
+      updatePromoInputVisibility();
+      if (selPromo.value !== "__custom__") {
+        inPromo.value = selPromo.value;
+      } else {
+        inPromo.value = "";
+        inPromo.focus();
+      }
+      render();
+    });
+
+    document.querySelectorAll("input:not([type=file]):not([type=range]), textarea").forEach(el => {
+      el.addEventListener("input", render);
+    });
+
+    document.getElementById("file-bg").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        bgSrc = ev.target.result;
+        cropZoom = 1;
+        cropX = 0;
+        cropY = 0;
+        inspectBgDimensions(bgSrc);
+        syncCropUI();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("file-logo").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        logoSrc = ev.target.result;
+        render();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function drawCroppedCoverImage(ctx, img, dx, dy, dw, dh) {
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const dstRatio = dw / dh;
+
+      let baseCoverW, baseCoverH;
+      if (imgRatio > dstRatio) {
+        baseCoverH = dh;
+        baseCoverW = dh * imgRatio;
+      } else {
+        baseCoverW = dw;
+        baseCoverH = dw / imgRatio;
+      }
+
+      const drawW = baseCoverW * cropZoom;
+      const drawH = baseCoverH * cropZoom;
+
+      const overflowX = Math.abs(drawW - dw);
+      const overflowY = Math.abs(drawH - dh);
+
+      const offsetX = (dw - drawW) / 2 + (cropX / 100) * (overflowX / 2);
+      const offsetY = (dh - drawH) / 2 + (cropY / 100) * (overflowY / 2);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx, dy, dw, dh);
+      ctx.clip();
+
+      if (cropZoom < 1) {
+        ctx.save();
+        ctx.filter = "blur(24px) brightness(0.75)";
+        const pad = 40;
+        ctx.drawImage(
+          img,
+          dx + (dw - baseCoverW) / 2 - pad,
+          dy + (dh - baseCoverH) / 2 - pad,
+          baseCoverW + pad * 2,
+          baseCoverH + pad * 2
+        );
+        ctx.restore();
+      }
+
+      ctx.drawImage(img, dx + offsetX, dy + offsetY, drawW, drawH);
+      ctx.restore();
+    }
+
+    async function renderHighResCanvas(clone, scale) {
+      const canvas = await html2canvas(clone, {
+        scale,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null
+      });
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+      }
+      return canvas;
+    }
+
+    async function exportFlyer(format) {
+      const fmt = FORMATS[currentFmt] || FORMATS["4:5"];
+      const original = document.getElementById("flyer-canvas");
+      const clone = original.cloneNode(true);
+      const cloneBg = clone.querySelector(".flyer-bg");
+      if (cloneBg) cloneBg.style.display = "none";
+      const cloneBlur = clone.querySelector(".flyer-bg-blur");
+      if (cloneBlur) cloneBlur.style.display = "none";
+
+      clone.style.position = "fixed";
+      clone.style.left = "-9999px";
+      clone.style.top = "0";
+      clone.style.transform = "none";
+      clone.style.width = `${fmt.w}px`;
+      clone.style.height = `${fmt.h}px`;
+      clone.style.background = "transparent";
+      document.body.appendChild(clone);
+
+      let overlayCanvas;
+      try {
+        let lastErr;
+        for (const s of [4, 3, 2.5]) {
+          try {
+            overlayCanvas = await renderHighResCanvas(clone, s);
+            break;
+          } catch (e) {
+            lastErr = e;
+            if (s === 2.5) throw lastErr;
+          }
+        }
+      } finally {
+        document.body.removeChild(clone);
+      }
+
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = overlayCanvas.width;
+      finalCanvas.height = overlayCanvas.height;
+      const ctx = finalCanvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      if (format === "jpg") {
+        ctx.fillStyle = currentTpl === "5" ? "#f8fafc" : "#222222";
+        ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+      }
+
+      const bgImg = await loadImage(bgSrc);
+      const w = finalCanvas.width;
+      const h = finalCanvas.height;
+
+      if (currentTpl === "5") {
+        drawCroppedCoverImage(ctx, bgImg, 0, 0, w, h * 0.6);
+      } else {
+        drawCroppedCoverImage(ctx, bgImg, 0, 0, w, h);
+      }
+
+      ctx.drawImage(overlayCanvas, 0, 0, w, h);
+
+      const link = document.createElement("a");
+      const nombre = (document.getElementById("in-modelo").value || "flyer").trim().replace(/\s+/g, "_");
+      const suffix = `${fmt.tag}_T${currentTpl}`;
+      if (format === "jpg") {
+        link.download = `DreamHome_${nombre}_${suffix}.jpg`;
+        link.href = finalCanvas.toDataURL("image/jpeg", 0.98);
+      } else {
+        link.download = `DreamHome_${nombre}_${suffix}.png`;
+        link.href = finalCanvas.toDataURL("image/png");
+      }
+      link.click();
+    }
+
+    document.getElementById("btn-download-jpg").addEventListener("click", async () => {
+      try { await exportFlyer("jpg"); }
+      catch (err) { alert("No se pudo generar el JPG. Si usaste un render externo sin CORS, cargalo desde archivo local."); }
+    });
+
+    document.getElementById("btn-download-png").addEventListener("click", async () => {
+      try { await exportFlyer("png"); }
+      catch (err) { alert("No se pudo generar el PNG. Si usaste un render externo sin CORS, cargalo desde archivo local."); }
+    });
+
+    render();
+  </script>
+</body>
+</html>
